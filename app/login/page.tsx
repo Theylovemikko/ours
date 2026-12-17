@@ -60,6 +60,11 @@ export default function LoginPage() {
           {error && <p className="error" role="alert">{error}</p>}
           <button className="btn wine block" disabled={busy}>{busy ? 'Надсилаємо…' : 'Отримати код'}</button>
           <p className="muted small" style={{ margin: 0 }}>Ми надішлемо 6-значний код. Паролі не потрібні.</p>
+          <button type="button" className="btn ghost block" onClick={() => {
+            const value = email.trim().toLowerCase();
+            if (!/^\S+@\S+\.\S+$/.test(value)) { setError('Спершу введіть пошту.'); return; }
+            setEmail(value); setError(''); setStep('code');
+          }}>У мене вже є код</button>
         </form>
       ) : (
         <form onSubmit={verify} className="card" noValidate>
