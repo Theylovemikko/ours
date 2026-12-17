@@ -125,7 +125,7 @@ export default function Home() {
 
       <header className="row" style={{ padding: '4px 4px 8px' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <span className="small muted" style={{ textTransform: 'capitalize' }}>{dateLabel}</span>
+          <span className="small muted">{dateLabel.charAt(0).toUpperCase() + dateLabel.slice(1)}</span>
           <h1 className="h1">{greeting(now)}, {me.name}</h1>
         </div>
       </header>
@@ -156,7 +156,7 @@ export default function Home() {
         <>
           <div className="grid3">
             <div className="stat"><span className="k">Відстань</span><span className="v">{km != null ? km.toLocaleString('uk-UA') : '—'}<small> км</small></span></div>
-            <div className="stat"><span className="k">У {partner.name}</span><span className="v">{partner.tz ? localTime(partner.tz, now) : '—'}</span></div>
+            <div className="stat"><span className="k">Час · {partner.name}</span><span className="v">{partner.tz ? localTime(partner.tz, now) : '—'}</span></div>
             <div className="stat"><span className="k">{partner.city || 'Погода'}</span><span className="v">{weather ? `${weather.temp}°` : '—'}<small> {weather?.label ?? ''}</small></span></div>
           </div>
 

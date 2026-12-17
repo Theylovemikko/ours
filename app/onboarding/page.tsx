@@ -69,7 +69,7 @@ export default function Onboarding() {
     <main className="screen plain">
       <div className="glow" aria-hidden="true" />
       <div style={{ marginTop: '8vh', display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <span className="label">{needProfile ? 'Крок 1 з 2' : 'Крок 2 з 2'}</span>
+        <span className="label">{needProfile ? 'Крок 1 / 2' : 'Крок 2 / 2'}</span>
         <h1 className="h1">{needProfile ? 'Знайомство' : 'Ваша пара'}</h1>
         <p className="muted" style={{ margin: 0 }}>
           {needProfile

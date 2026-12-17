@@ -51,7 +51,7 @@ a { color: var(--rose); text-decoration: none; }
   background: radial-gradient(circle, rgba(101, 28, 53, 0.32), rgba(8, 13, 28, 0) 70%);
   pointer-events: none; z-index: 0;
 }
-.screen > * { position: relative; z-index: 1; }
+.screen > *:not(.glow):not(.toast) { position: relative; z-index: 1; }
 
 .serif { font-family: var(--serif); font-weight: 500; }
 .label { font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--rose); }
