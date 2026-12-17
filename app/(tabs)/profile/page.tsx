@@ -125,7 +125,7 @@ export default function ProfilePage() {
 
       <section className="card">
         <span className="label">Обліковий запис</span>
-        <span className="small muted">{session?.user.email}</span>
+        <span className="small muted">Ваш нік: @{session?.user.email?.split('@')[0]}</span>
         <button className="btn ghost block" onClick={() => supabase().auth.signOut()}><Icon name="logout" size={18} />Вийти</button>
         {leave === 0 && <button className="btn danger block" onClick={() => setLeave(1)}>Роз’єднати пару</button>}
         {leave >= 1 && (

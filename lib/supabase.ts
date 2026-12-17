@@ -32,6 +32,7 @@ export type Couple = {
 /** Maps database error codes raised by our functions to Ukrainian messages. */
 export function friendlyError(message: string | undefined): string {
   const m = message ?? '';
+  if (m.includes('bad_nick')) return 'Нік: 3–20 символів — латинські літери, цифри, «_» або «.»';
   if (m.includes('invalid_code')) return 'Такого коду немає. Перевірте літери й цифри.';
   if (m.includes('couple_full')) return 'У цій парі вже двоє людей.';
   if (m.includes('already_in_couple')) return 'Ви вже в парі.';

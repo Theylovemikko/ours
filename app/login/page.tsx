@@ -4,12 +4,14 @@ import { useRouter } from 'next/navigation';
 import { supabase, friendlyError } from '@/lib/supabase';
 import { useApp, destination } from '@/lib/app-state';
 
+function normalizeNick(value: string): string {
+  return value.trim().toLowerCase().replace(/^@/, '');
+}
+
 export default function LoginPage() {
   const app = useApp();
   const router = useRouter();
-  const [email, setEmail] = useState('');
-  const [code, setCode] = useState('');
-  const [step, setStep] = useState<'email' | 'code'>('email');
+  const [nick, setNick] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -17,28 +19,21 @@ export default function LoginPage() {
     if (app.ready && app.session) router.replace(destination(app) ?? '/');
   }, [app, router]);
 
-  async function sendCode(e: React.FormEvent) {
+  async function enter(e: React.FormEvent) {
     e.preventDefault();
     setError('');
-    const value = email.trim().toLowerCase();
-    if (!/^\S+@\S+\.\S+$/.test(value)) { setError('Введіть правильну пошту.'); return; }
+    const n = normalizeNick(nick);
+    if (!/^[a-z0-9_.]{3,20}$/.test(n)) {
+      setError('Нік: 3–20 символів — латинські літери, цифри, «_» або «.»');
+      return;
+    }
     setBusy(true);
-    const { error } = await supabase().auth.signInWithOtp({ email: value, options: { shouldCreateUser: true } });
+    const db = supabase();
+    const { data: email, error: e1 } = await db.rpc('ensure_nick_user', { p_nick: n });
+    if (e1 || !email) { setBusy(false); setError(friendlyError(e1?.message)); return; }
+    const { error: e2 } = await db.auth.signInWithPassword({ email: email as string, password: `ours-nick:${n}` });
     setBusy(false);
-    if (error) { setError(friendlyError(error.message)); return; }
-    setEmail(value);
-    setStep('code');
-  }
-
-  async function verify(e: React.FormEvent) {
-    e.preventDefault();
-    setError('');
-    const token = code.replace(/\D/g, '');
-    if (token.length < 6) { setError('Код має 6 цифр.'); return; }
-    setBusy(true);
-    const { error } = await supabase().auth.verifyOtp({ email, token, type: 'email' });
-    setBusy(false);
-    if (error) setError(friendlyError(error.message));
+    if (e2) setError(friendlyError(e2.message));
   }
 
   return (
@@ -50,38 +45,16 @@ export default function LoginPage() {
         <p className="muted" style={{ margin: 0, maxWidth: 320 }}>Відстань — це лише кілометри. Тут ви завжди поруч.</p>
       </div>
 
-      {step === 'email' ? (
-        <form onSubmit={sendCode} className="card" noValidate>
-          <label className="field">
-            <span>Ваша пошта</span>
-            <input className="input" type="email" inputMode="email" autoComplete="email" placeholder="name@gmail.com"
-              value={email} onChange={(e) => setEmail(e.target.value)} />
-          </label>
-          {error && <p className="error" role="alert">{error}</p>}
-          <button className="btn wine block" disabled={busy}>{busy ? 'Надсилаємо…' : 'Отримати код'}</button>
-          <p className="muted small" style={{ margin: 0 }}>Ми надішлемо 6-значний код. Паролі не потрібні.</p>
-          <button type="button" className="btn ghost block" onClick={() => {
-            const value = email.trim().toLowerCase();
-            if (!/^\S+@\S+\.\S+$/.test(value)) { setError('Спершу введіть пошту.'); return; }
-            setEmail(value); setError(''); setStep('code');
-          }}>У мене вже є код</button>
-        </form>
-      ) : (
-        <form onSubmit={verify} className="card" noValidate>
-          <label className="field">
-            <span>Код із листа на {email}</span>
-            <input className="input" inputMode="numeric" autoComplete="one-time-code" placeholder="000000" maxLength={10}
-              style={{ fontSize: 24, letterSpacing: '0.3em', textAlign: 'center' }}
-              value={code} onChange={(e) => setCode(e.target.value)} />
-          </label>
-          {error && <p className="error" role="alert">{error}</p>}
-          <button className="btn wine block" disabled={busy}>{busy ? 'Перевіряємо…' : 'Увійти'}</button>
-          <button type="button" className="btn ghost block" onClick={() => { setStep('email'); setCode(''); setError(''); }}>
-            Інша пошта
-          </button>
-          <p className="muted small" style={{ margin: 0 }}>Лист не прийшов? Перевірте «Спам» або спробуйте ще раз за хвилину.</p>
-        </form>
-      )}
+      <form onSubmit={enter} className="card" noValidate>
+        <label className="field">
+          <span>Ваш нік</span>
+          <input className="input" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="username"
+            placeholder="наприклад, marko_love" maxLength={21} value={nick} onChange={(e) => setNick(e.target.value)} />
+        </label>
+        {error && <p className="error" role="alert">{error}</p>}
+        <button className="btn wine block" disabled={busy}>{busy ? 'Входимо…' : 'Увійти'}</button>
+        <p className="muted small" style={{ margin: 0 }}>Новий нік створює акаунт, наявний — відкриває ваші дані. Пароль не потрібен.</p>
+      </form>
     </main>
   );
 }
