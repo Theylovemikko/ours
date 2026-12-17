@@ -1,7 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { countdownParts, daysTogether, localTime, coupleDayIndex } from './time';
 import { haversineKm } from './geo';
-import { scoreMatches } from './games';
+import { scoreMatches, scoreGuesses, packKnows, unpackKnows } from './games';
+
+describe('knows game', () => {
+  it('scores my guesses against partner own answers', () => {
+    const mine = { 1: packKnows('a', 'b'), 2: packKnows('c', 'd') };
+    const theirs = { 1: packKnows('b', 'a'), 2: packKnows('x', 'c') };
+    expect(scoreGuesses(mine, theirs)).toEqual({ matched: 1, total: 2 });
+    expect(scoreGuesses(theirs, mine)).toEqual({ matched: 2, total: 2 });
+  });
+  it('round-trips answers that contain a pipe in the guess', () => {
+    expect(unpackKnows(packKnows('a', 'b|c'))).toEqual({ self: 'a', guess: 'b|c' });
+  });
+});
 
 describe('time', () => {
   it('counts days together', () => {
@@ -49,5 +61,21 @@ describe('games', () => {
   it('matches plain answers by equality and ignores unanswered', () => {
     const r = scoreMatches('choice', { 1: 'a', 2: 'b', 3: 'a' }, { 1: 'a', 2: 'a' });
     expect(r).toEqual({ matched: 1, total: 2 });
+  });
+});
+
+import { plural, dayIn } from './copy';
+describe('copy helpers', () => {
+  it('declines Ukrainian plurals', () => {
+    expect(plural(1, 'день', 'дні', 'днів')).toBe('день');
+    expect(plural(3, 'день', 'дні', 'днів')).toBe('дні');
+    expect(plural(11, 'день', 'дні', 'днів')).toBe('днів');
+    expect(plural(22, 'день', 'дні', 'днів')).toBe('дні');
+    expect(plural(847, 'день', 'дні', 'днів')).toBe('днів');
+  });
+  it('gives the local calendar day in a zone', () => {
+    const t = new Date('2026-12-18T23:30:00Z');
+    expect(dayIn('Europe/Kyiv', t)).toBe('2026-12-19');
+    expect(dayIn('America/New_York', t)).toBe('2026-12-18');
   });
 });
