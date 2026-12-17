@@ -28,6 +28,7 @@ export default function Home() {
   const [daily, setDaily] = useState<{ mine: boolean; theirs: boolean }>({ mine: false, theirs: false });
   const [popped, setPopped] = useState<NudgeKind | null>(null);
   const toast = useToast();
+  const showToast = toast.show;
   const photo = usePhotoUrl(couple?.photo_path);
 
   const dayIndex = couple ? coupleDayIndex(couple.created_at, now) : 0;
@@ -73,7 +74,7 @@ export default function Home() {
       .channel(`couple-${couple.id}`)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'nudges', filter: `couple_id=eq.${couple.id}` }, (p) => {
         const n = p.new as Nudge;
-        if (n.from_user !== uid) { toast.show(nudgeCopy[n.kind].got(partner.name)); haptic(30); }
+        if (n.from_user !== uid) { showToast(nudgeCopy[n.kind].got(partner.name)); haptic(30); }
         load();
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'moods', filter: `couple_id=eq.${couple.id}` }, () => load())
@@ -81,7 +82,7 @@ export default function Home() {
     const onFocus = () => load();
     window.addEventListener('focus', onFocus);
     return () => { db.removeChannel(ch); window.removeEventListener('focus', onFocus); };
-  }, [couple, partner, uid, load, toast]);
+  }, [couple, partner, uid, load, showToast]);
 
   const countdown: Countdown | null = useMemo(
     () => (meeting ? countdownParts(new Date(meeting.starts_at), now) : null),
